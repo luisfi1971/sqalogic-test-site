@@ -1,0 +1,106 @@
+# SV-API test cases (docs/sv/payment-test-cases.md) as a Taurus/JMeter test.
+# Upload to BlazeMeter > Functional (API) or run locally:  bzt sv-payment-api.yml
+#
+# SV-API-07 (Hits counter in BlazeMeter) stays manual.
+
+execution:
+- executor: jmeter
+  concurrency: 1
+  iterations: 1
+  scenario: sv-payment-api
+
+scenarios:
+  sv-payment-api:
+    variables:
+      site: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app
+      sv: https://vs375160svc429688.mock.blazemeter.com
+    timeout: 30s
+    store-cookie: false
+    requests:
+
+    - label: SV-API-01 Approved
+      url: ${site}/api/payments
+      method: POST
+      headers: {Content-Type: application/json}
+      body: '{"amount":320,"currency":"USD","cardNumber":"4111111111111111","cardholder":"Ana"}'
+      assert:
+      - subject: http-code
+        contains: ['200']
+      - subject: body
+        contains: ['"status":"approved"', '"transactionId":', '"amount":320', '"currency":"USD"', '"last4":"1111"']
+      - subject: headers
+        regexp: true
+        contains: ['(?i)x-payment-upstream:\s*virtual']
+
+    - label: SV-API-02 Declined
+      url: ${site}/api/payments
+      method: POST
+      headers: {Content-Type: application/json}
+      body: '{"amount":320,"currency":"USD","cardNumber":"4000000000000002","cardholder":"Ana"}'
+      assert:
+      - subject: http-code
+        contains: ['402']
+        assume-success: true
+      - subject: body
+        contains: ['"status":"declined"', '"reason":"card_declined"', '"last4":"0002"']
+
+    - label: SV-API-03 Gateway error
+      url: ${site}/api/payments
+      method: POST
+      headers: {Content-Type: application/json}
+      body: '{"amount":320,"currency":"USD","cardNumber":"4000000000000000","cardholder":"Ana"}'
+      assert:
+      - subject: http-code
+        contains: ['500']
+        assume-success: true
+      - subject: body
+        contains: ['"status":"error"']
+
+    - label: SV-API-04 Think time
+      url: ${site}/api/payments
+      method: POST
+      headers: {Content-Type: application/json}
+      body: '{"amount":320,"currency":"USD","cardNumber":"4000000000000119","cardholder":"Ana"}'
+      assert:
+      - subject: http-code
+        contains: ['200']
+      - subject: body
+        contains: ['"status":"approved"']
+      jsr223:
+      - language: groovy
+        execute: after
+        script-text: |
+          if (prev.getTime() < 10000) {
+            prev.setSuccessful(false)
+            prev.setResponseMessage("Expected >= 10000 ms (think time), got " + prev.getTime() + " ms")
+          }
+
+    - label: SV-API-05a Static transactionId (1st call)
+      url: ${site}/api/payments
+      method: POST
+      headers: {Content-Type: application/json}
+      body: '{"amount":320,"currency":"USD","cardNumber":"4111111111111111","cardholder":"Ana"}'
+      assert:
+      - subject: body
+        contains: ['"transactionId":"TX-1A2B3C4D"']
+
+    - label: SV-API-05b Static transactionId (2nd call)
+      url: ${site}/api/payments
+      method: POST
+      headers: {Content-Type: application/json}
+      body: '{"amount":320,"currency":"USD","cardNumber":"4111111111111111","cardholder":"Ana"}'
+      assert:
+      - subject: body
+        contains: ['"transactionId":"TX-1A2B3C4D"']
+
+    - label: SV-API-06 Header matcher rejects wrong Content-Type
+      url: ${sv}/api/real/payments
+      method: POST
+      headers: {Content-Type: text/plain}
+      body: '{"amount":320,"currency":"USD","cardNumber":"4111111111111111","cardholder":"Ana"}'
+      assert:
+      - subject: http-code
+        contains: ['404']
+        assume-success: true
+      - subject: body
+        contains: ['No match Found']

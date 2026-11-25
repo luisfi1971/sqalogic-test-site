@@ -1,0 +1,20 @@
+# SV-PAY test cases (docs/sv/payment-test-cases.md) as a Taurus/Selenium test.
+# Upload this file + sv_payment_ui_test.py to BlazeMeter > Functional (GUI),
+# or run locally:  bzt sv-payment-ui.yml
+#
+# SV-PAY-07 (virtual service stopped) stays manual: it needs the service
+# stopped in BlazeMeter while the test runs.
+
+execution:
+- executor: selenium
+  runner: pytest
+  iterations: 1
+  scenario: sv-payment-ui
+
+scenarios:
+  sv-payment-ui:
+    script: sv_payment_ui_test.py
+
+settings:
+  env:
+    SITE_URL: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app
