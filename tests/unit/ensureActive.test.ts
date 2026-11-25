@@ -1,5 +1,4 @@
 import { describe, it, expect, vi } from "vitest";
-// @ts-expect-error — plain .mjs script, no type declarations
 import { ensureActive } from "../../scripts/ensure-active.mjs";
 
 type Call = { url: string; method: string };
@@ -24,7 +23,7 @@ function run(fetchImpl: unknown, overrides: Record<string, unknown> = {}) {
     token: "t",
     ref: "ref",
     api: "https://api.test",
-    fetchImpl,
+    fetchImpl: fetchImpl as typeof fetch,
     sleep: async (ms: number) => { clock += ms; },
     now: () => clock,
     pollMs: 10,
