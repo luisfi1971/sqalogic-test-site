@@ -6,6 +6,7 @@ import { useAuth, useBooking, useRelease } from "../providers";
 import ConfirmModal from "../components/ConfirmModal";
 import ShadowInput from "../components/ShadowInput";
 import { variantIds, type Variant } from "../lib/testControls";
+import { chargeCard } from "../lib/chargeCard";
 
 /** Groups of four: "4242424242424242" → "4242 4242 4242 4242". */
 export function maskCard(raw: string): string {
@@ -17,6 +18,11 @@ export function maskCard(raw: string): string {
 export function maskExpiry(raw: string): string {
   const digits = raw.replace(/\D/g, "").slice(0, 4);
   return digits.length >= 3 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+}
+
+/** Same format as before: "BK-" + base-36 timestamp. Kept outside the component (React purity rule). */
+function newBookingId(): string {
+  return `BK-${Date.now().toString(36).toUpperCase()}`;
 }
 
 /** Digits only, max 4. */
@@ -84,8 +90,20 @@ export default function PaymentClient({ variant = "none" }: { variant?: Variant 
     setShowConfirm(false);
     setSubmitting(true);
     await randomDelay();
-    await new Promise((r) => setTimeout(r, 900));
-    const id = `BK-${Date.now().toString(36).toUpperCase()}`;
+    // Real gateway by default; a BlazeMeter virtual service when the
+    // deployment sets PAYMENT_UPSTREAM (see app/lib/paymentProxy.ts).
+    const charge = await chargeCard({
+      amount: pending.price || 0,
+      currency: "USD",
+      cardNumber: digits,
+      cardholder: name,
+    });
+    if (!charge.ok) {
+      setError(charge.message);
+      setSubmitting(false);
+      return;
+    }
+    const id = newBookingId();
     await addBooking({
       id,
       flightId: pending.flightId!,
