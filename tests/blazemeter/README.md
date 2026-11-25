@@ -1,11 +1,12 @@
 # BlazeMeter tests — Payment Gateway (Service Virtualization demo)
 
-Taurus versions of the test cases in [`docs/sv/payment-test-cases.md`](../../docs/sv/payment-test-cases.md),
-ready to upload to BlazeMeter.
+Automated versions of the test cases in [`docs/sv/payment-test-cases.md`](../../docs/sv/payment-test-cases.md).
 
 | File | Type | Covers |
 | --- | --- | --- |
-| `sv-payment-ui.yml` | GUI (Taurus Selenium actions) | SV-PAY-01 to 06, 08 |
+| `sv_payment_ui_grid_test.py` + `conftest.py` | GUI, Selenium/pytest on **BlazeGrid** (recommended) | SV-PAY-01 to 06, 08 |
+| `run-blazegrid.ps1` | Runner | Runs the above on BlazeGrid |
+| `sv-payment-ui.yml` | GUI (Taurus Selenium actions), uploaded YAML | SV-PAY-01 to 06, 08 |
 | `build_ui_yaml.py` | Generator | Writes `sv-payment-ui.yml`. Edit this, then run `python build_ui_yaml.py` |
 | `sv-payment-api.yml` | API (Taurus + JMeter) | SV-API-01 to 06 |
 
@@ -14,7 +15,26 @@ Manual only: **SV-PAY-07** (virtual service stopped) and **SV-API-07** (Hits cou
 The site URL is set in `build_ui_yaml.py` (`SITE`) and in `sv-payment-api.yml`
 (`site` variable). Change both if the preview is redeployed.
 
-## Upload to BlazeMeter
+## Run on BlazeGrid (recommended)
+
+The pytest script drives a Chrome in BlazeMeter's cloud and BlazeMeter builds a
+GUI Functional report (one test case per pytest test, with video). The run is
+started from this machine; the test "SV Payment Gateway - UI (BlazeGrid)" is
+created in BlazeMeter on the first run.
+
+```powershell
+# API key from BlazeMeter > Settings (gear) > API Keys. Never commit it.
+.\run-blazegrid.ps1 -KeyFile "$env:USERPROFILE\Downloads\api-key (1).json"
+```
+
+Without `BZM_API_KEY_ID` / `BZM_API_KEY_SECRET` the same script runs on a local
+headless Chrome. Verified 2026-11-25: 7/7 on BlazeGrid and locally.
+
+## Upload YAML to BlazeMeter (did not run on this account)
+
+As of 2026-11-25 the uploaded YAML validated but never executed in BlazeMeter
+("Missing executions on Master", then no hits on the virtual service even with
+Location and Browser set). It passes locally. Kept for reference.
 
 1. **Functional** → **Create Test** → **GUI Functional Test**.
 2. Switch to **Script Mode**, upload **only** `sv-payment-ui.yml`, and select it

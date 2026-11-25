@@ -6,15 +6,18 @@
 #
 # SV-PAY-07 (virtual service stopped) stays manual.
 
+modules:
+  nose:
+    ignore-unknown-actions: true
 execution:
-- executor: selenium
+- scenario: sv-payment-ui
+  executor: selenium
   iterations: 1
-  scenario: sv-payment-ui
 scenarios:
   sv-payment-ui:
-    browser: Chrome
     generate-flow-markers: true
-    timeout: 30s
+    headless: false
+    timeout: 60s
     requests:
     - label: SV-PAY-01 Approved payment creates the booking
       actions:

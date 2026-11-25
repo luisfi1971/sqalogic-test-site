@@ -147,13 +147,16 @@ CASES = [
     ]),
 ]
 
+# Same shape as the functionalGui.yaml BlazeMeter generates itself: the browser
+# comes from the test's Browser Selection, not from the YAML.
 doc = {
-    "execution": [{"executor": "selenium", "iterations": 1, "scenario": "sv-payment-ui"}],
+    "modules": {"nose": {"ignore-unknown-actions": True}},
+    "execution": [{"scenario": "sv-payment-ui", "executor": "selenium", "iterations": 1}],
     "scenarios": {
         "sv-payment-ui": {
-            "browser": "Chrome",
             "generate-flow-markers": True,
-            "timeout": "30s",
+            "headless": False,
+            "timeout": "60s",
             "requests": [{"label": label, "actions": actions} for label, actions in CASES],
         }
     },
