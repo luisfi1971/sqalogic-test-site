@@ -18,7 +18,10 @@ export default async function PaymentPage({
 
   return (
     <div data-variant={variant}>
-      <PaymentClient variant={variant} />
+      <PaymentClient
+        variant={variant}
+        gatewayMode={process.env.PAYMENT_UPSTREAM?.trim() ? "virtual" : "real"}
+      />
     </div>
   );
 }

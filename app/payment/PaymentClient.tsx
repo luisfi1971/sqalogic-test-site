@@ -30,7 +30,14 @@ export function maskCvv(raw: string): string {
   return raw.replace(/\D/g, "").slice(0, 4);
 }
 
-export default function PaymentClient({ variant = "none" }: { variant?: Variant }) {
+export default function PaymentClient({
+  variant = "none",
+  gatewayMode = "real",
+}: {
+  variant?: Variant;
+  /** Which payment gateway this deployment uses (demo badge): "real" in-process or the BlazeMeter "virtual" service. */
+  gatewayMode?: "real" | "virtual";
+}) {
   const { user } = useAuth();
   const { pending, addBooking, setPending } = useBooking();
   const { dynId, release, randomDelay } = useRelease();
@@ -212,6 +219,14 @@ export default function PaymentClient({ variant = "none" }: { variant?: Variant 
     <div className="max-w-xl mx-auto">
       <div className="card">
         <h1 className="text-2xl font-semibold">{heading}</h1>
+        <div
+          className={`mt-2 inline-block rounded px-2 py-0.5 text-xs font-medium ${
+            gatewayMode === "virtual" ? "bg-violet-100 text-violet-800" : "bg-slate-100 text-slate-700"
+          }`}
+          data-testid="gateway-mode"
+        >
+          {gatewayMode === "virtual" ? "Gateway: virtual (BlazeMeter SV)" : "Gateway: real"}
+        </div>
         <div className="mt-2 text-sm text-slate-600">
           Total: <strong data-testid={tid("payment-total")}>${pending.price}</strong>
         </div>
