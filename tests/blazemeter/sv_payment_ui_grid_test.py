@@ -50,7 +50,9 @@ def make_driver():
         return webdriver.Chrome(options=opts)
     opts.browser_version = "default"
     opts.set_capability("bzm:options", {
-        "blazemeter.testName": os.environ.get("BZM_TEST_NAME", "SV Payment Gateway - UI (BlazeGrid)"),
+        # Pin the existing test (project SQALOGIC DEMO) by ID: a name lookup could
+        # create a duplicate test in the default project instead.
+        "blazemeter.testId": os.environ.get("BZM_TEST_ID", "16088579"),
         "blazemeter.reportName": "SV Payment Gateway - UI",
         "blazemeter.sessionName": "Chrome - payment scenarios",
         "blazemeter.videoEnabled": "True",

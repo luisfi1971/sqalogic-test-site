@@ -19,8 +19,8 @@ The site URL is set in `build_ui_yaml.py` (`SITE`) and in `sv-payment-api.yml`
 
 The pytest script drives a Chrome in BlazeMeter's cloud and BlazeMeter builds a
 GUI Functional report (one test case per pytest test, with video). The run is
-started from this machine; the test "SV Payment Gateway - UI (BlazeGrid)" is
-created in BlazeMeter on the first run.
+started from this machine. Reports attach to the test "SV Payment Gateway - UI (BlazeGrid)"
+(ID 16088579, project SQALOGIC DEMO), pinned with `blazemeter.testId`; override with `BZM_TEST_ID`.
 
 ```powershell
 # API key from BlazeMeter > Settings (gear) > API Keys. Never commit it.
