@@ -21,8 +21,11 @@ scenarios:
     requests:
     - label: SV-PAY-01 Approved payment creates the booking
       actions:
-      - storeEval(String('test_sv_' + Date.now() + '@sqatest.local')): email
-      - go: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/register
+      - type: storeEval
+        param: email
+        value: String('test_sv_' + Date.now() + '@sqatest.local')
+      - type: go
+        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/register
       - type: waitFor
         param: visible
         locators:
@@ -52,7 +55,8 @@ scenarios:
         locators:
         - xpath: //*[(self::button or @role='button') and (normalize-space()='Search flights' or normalize-space()='Find Flights')]
         value: 20s
-      - go: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
+      - type: go
+        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
       - type: waitFor
         param: clickable
         locators:
@@ -127,8 +131,12 @@ scenarios:
         locators:
         - xpath: //*[@data-testid='booking-ref' and starts-with(normalize-space(),'BK-')]
         value: 20s
-      - storeTextByCSS([data-testid="booking-ref"]): ref
-      - go: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/my-trips
+      - type: storeText
+        param: ref
+        locators:
+        - css: '[data-testid="booking-ref"]'
+      - type: go
+        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/my-trips
       - type: waitFor
         param: visible
         locators:
@@ -136,7 +144,8 @@ scenarios:
         value: 20s
     - label: SV-PAY-02 Declined card shows an error and creates no booking
       actions:
-      - go: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
+      - type: go
+        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
       - type: waitFor
         param: clickable
         locators:
@@ -215,11 +224,14 @@ scenarios:
         param: Card declined. Please use a different card.
         locators:
         - css: '[data-testid="payment-error"]'
-      - assertEval: location.pathname === '/payment'
-      - assertEval: '!document.querySelector(''[data-testid="pay-submit"]'').disabled'
+      - type: assertEval
+        param: location.pathname === '/payment'
+      - type: assertEval
+        param: '!document.querySelector(''[data-testid="pay-submit"]'').disabled'
     - label: SV-PAY-03 Gateway error shows service unavailable
       actions:
-      - go: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
+      - type: go
+        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
       - type: waitFor
         param: clickable
         locators:
@@ -298,10 +310,12 @@ scenarios:
         param: Payment service unavailable. Please try again later.
         locators:
         - css: '[data-testid="payment-error"]'
-      - assertEval: location.pathname === '/payment'
+      - type: assertEval
+        param: location.pathname === '/payment'
     - label: SV-PAY-04 Slow gateway ends in a timeout
       actions:
-      - go: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
+      - type: go
+        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
       - type: waitFor
         param: clickable
         locators:
@@ -356,7 +370,9 @@ scenarios:
         - type: type
           param: '123'
           shadow: '[data-shadow-host="cvv"], input'
-      - storeEval(Date.now()): t0
+      - type: storeEval
+        param: t0
+        value: Date.now()
       - type: type
         param: '4000000000000119'
         locators:
@@ -377,7 +393,8 @@ scenarios:
         locators:
         - xpath: //*[@data-testid='pay-submit' and contains(normalize-space(),'Processing')]
         value: 5s
-      - assertEval: document.querySelector('[data-testid="pay-submit"]').disabled
+      - type: assertEval
+        param: document.querySelector('[data-testid="pay-submit"]').disabled
       - type: waitFor
         param: visible
         locators:
@@ -387,11 +404,14 @@ scenarios:
         param: Payment timed out. Please try again.
         locators:
         - css: '[data-testid="payment-error"]'
-      - assertEval: location.pathname === '/payment'
-      - assertEval: Date.now() - ${t0} >= 7000
+      - type: assertEval
+        param: location.pathname === '/payment'
+      - type: assertEval
+        param: Date.now() - ${t0} >= 7000
     - label: SV-PAY-05 Retry with a valid card after a failure
       actions:
-      - go: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
+      - type: go
+        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
       - type: waitFor
         param: clickable
         locators:
@@ -470,7 +490,8 @@ scenarios:
         param: Card declined. Please use a different card.
         locators:
         - css: '[data-testid="payment-error"]'
-      - assertEval: location.pathname === '/payment'
+      - type: assertEval
+        param: location.pathname === '/payment'
       - type: type
         param: '4111111111111111'
         locators:
@@ -493,7 +514,8 @@ scenarios:
         value: 20s
     - label: SV-PAY-06 Invalid card number never reaches the gateway
       actions:
-      - go: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
+      - type: go
+        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
       - type: waitFor
         param: clickable
         locators:
@@ -564,11 +586,14 @@ scenarios:
         param: Invalid card number
         locators:
         - css: '[data-testid="payment-error"]'
-      - assertEval: location.pathname === '/payment'
-      - assertEval: document.querySelector('[data-testid="confirm-modal"]') === null
+      - type: assertEval
+        param: location.pathname === '/payment'
+      - type: assertEval
+        param: document.querySelector('[data-testid="confirm-modal"]') === null
     - label: SV-PAY-08 Cancel in the confirm modal does not charge
       actions:
-      - go: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
+      - type: go
+        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
       - type: waitFor
         param: clickable
         locators:
@@ -643,4 +668,5 @@ scenarios:
         locators:
         - css: '[data-testid="confirm-modal"]'
         value: 20s
-      - assertEval: location.pathname === '/payment'
+      - type: assertEval
+        param: location.pathname === '/payment'

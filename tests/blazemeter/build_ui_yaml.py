@@ -26,6 +26,24 @@ MODAL = {"css": '[data-testid="confirm-modal"]'}
 MODAL_OK = {"css": '[data-testid="confirm-modal-ok"]'}
 
 
+# Every action uses the long form ("type: ..."). BlazeMeter's test editor adds an
+# "actionId" key to each action; Taurus accepts it only in the long form. A short
+# form like {"go": url} gets a second key and fails with "Unsupported action: actionId".
+
+
+def go(url):
+    return {"type": "go", "param": url}
+
+
+def store_eval(js, var):
+    # Long form of storeEval: "param" is the variable name, "value" the JS expression.
+    return {"type": "storeEval", "param": var, "value": js}
+
+
+def store_text(var, *locators):
+    return {"type": "storeText", "param": var, "locators": list(locators)}
+
+
 def wait(cond, *locators, timeout="20s"):
     # In the long form Taurus reads the waitFor timeout from "value" (default 10s), not "timeout".
     return {"type": "waitFor", "param": cond, "locators": list(locators), "value": timeout}
@@ -40,7 +58,7 @@ def type_(text, *locators):
 
 
 def assert_eval(js):
-    return {"assertEval": js}
+    return {"type": "assertEval", "param": js}
 
 
 def on_path(path):
@@ -49,9 +67,8 @@ def on_path(path):
 
 # ------------------------------------------------------------------ shared steps
 REGISTER = [
-    # Taurus strips quotes at both ends of the short form, so the JS must not start/end with one.
-    {"storeEval(String('test_sv_' + Date.now() + '@sqatest.local'))": "email"},
-    {"go": f"{SITE}/register"},
+    store_eval("String('test_sv_' + Date.now() + '@sqatest.local')", "email"),
+    go(f"{SITE}/register"),
     wait("visible", {"css": '[data-field="name"]'}),
     type_("SV Demo User", {"css": '[data-field="name"]'}),
     type_("${email}", {"css": 'input[type="email"]'}),
@@ -64,7 +81,7 @@ REGISTER = [
 
 # Search → first flight → passport + free seat → /payment, card/expiry/CVV filled.
 TO_PAYMENT = [
-    {"go": f"{SITE}/search"},
+    go(f"{SITE}/search"),
     # Release-dependent label and tag: "Search flights" / "Find Flights", <button> / div[role=button].
     wait("clickable", {"xpath": "//*[(self::button or @role='button') and "
                                 "(normalize-space()='Search flights' or normalize-space()='Find Flights')]"}),
@@ -112,8 +129,8 @@ BOOKING_REF = {"xpath": "//*[@data-testid='booking-ref' and starts-with(normaliz
 CASES = [
     ("SV-PAY-01 Approved payment creates the booking", REGISTER + TO_PAYMENT + pay(CARD_OK) + [
         wait("visible", BOOKING_REF),
-        {"storeTextByCSS([data-testid=\"booking-ref\"])": "ref"},
-        {"go": f"{SITE}/my-trips"},
+        store_text("ref", {"css": '[data-testid="booking-ref"]'}),
+        go(f"{SITE}/my-trips"),
         wait("visible", {"xpath": "//*[contains(normalize-space(), '${ref}')]"}),
     ]),
     ("SV-PAY-02 Declined card shows an error and creates no booking", TO_PAYMENT + pay(CARD_DECLINED) + expect_error(MSG_DECLINED) + [
@@ -121,7 +138,7 @@ CASES = [
     ]),
     ("SV-PAY-03 Gateway error shows service unavailable", TO_PAYMENT + pay(CARD_ERROR) + expect_error(MSG_UNAVAILABLE)),
     ("SV-PAY-04 Slow gateway ends in a timeout", TO_PAYMENT + [
-        {"storeEval(Date.now())": "t0"},
+        store_eval("Date.now()", "t0"),
     ] + pay(CARD_SLOW) + [
         wait("visible", {"xpath": "//*[@data-testid='pay-submit' and contains(normalize-space(),'Processing')]"}, timeout="5s"),
         assert_eval("document.querySelector('[data-testid=\"pay-submit\"]').disabled"),

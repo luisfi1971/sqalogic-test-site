@@ -74,4 +74,8 @@ Taurus quirks handled in the generator:
 - `waitFor` (long form) reads its timeout from `value`, not `timeout` (default 10 s).
 - A `shadow` locator must be the only locator, so the CVV field uses `if`/`else`
   (plain input on release 1, Shadow DOM on release 2+).
-- The short form `storeEval(...)` strips quotes at both ends of the JS.
+- Every action uses the long form (`type:` / `param:`). BlazeMeter's test editor
+  adds an `actionId` to each action, and a short-form action such as `go: url`
+  then fails on the engine with `Config Error: Unsupported action: actionId`
+  (the run "validates but never executes"). Verified 2026-11-26: 7/7 locally with
+  an `actionId` injected into all 172 actions, and the smoke test passes on BlazeMeter.
