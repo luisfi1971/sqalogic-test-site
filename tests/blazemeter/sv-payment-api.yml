@@ -12,7 +12,7 @@ execution:
 scenarios:
   sv-payment-api:
     variables:
-      site: https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app
+      site: https://sqalogic-test-site-pu7t89o7v-luisfi1971s-projects.vercel.app
       sv: https://vs375362svc449154.mock.blazemeter.com
     timeout: 30s
     store-cookie: false

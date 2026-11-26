@@ -5,7 +5,8 @@ BlazeMeter virtual service **SQALogic Payment Gateway**.
 
 | Item | Value |
 | --- | --- |
-| Site under test (demo preview) | `https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app` |
+| Site under test, virtual gateway (demo preview) | `https://sqalogic-test-site-pu7t89o7v-luisfi1971s-projects.vercel.app` (badge "Gateway: virtual (BlazeMeter SV)") |
+| Site under test, real gateway (demo preview) | `https://sqalogic-test-site-gjfq2g4mt-luisfi1971s-projects.vercel.app` (badge "Gateway: real"; same code, no `PAYMENT_UPSTREAM`) |
 | Site endpoint | `POST /api/payments` |
 | Virtual service endpoint | `https://vs375362svc449154.mock.blazemeter.com/api/real/payments` |
 | Contract | [`payment-gateway.openapi.yaml`](payment-gateway.openapi.yaml) |
@@ -63,7 +64,7 @@ Run against the site (`$SITE`) or straight against the virtual service
 
 ```bash
 # Git Bash — SV-API-01..04 against the site
-SITE="https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app"
+SITE="https://sqalogic-test-site-pu7t89o7v-luisfi1971s-projects.vercel.app"
 for c in 4111111111111111 4000000000000002 4000000000000000 4000000000000119; do
   curl -s -D - -o /dev/null -w "  -> %{http_code} in %{time_total}s\n" -X POST \
     -H "Content-Type: application/json" \
@@ -82,6 +83,6 @@ done
 | SV-PAY-06, 07, 08, SV-API-05 to 07 | Manual |
 
 ```bash
-E2E_BASE_URL="https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app" \
+E2E_BASE_URL="https://sqalogic-test-site-pu7t89o7v-luisfi1971s-projects.vercel.app" \
   npx vitest run --config=vitest.e2e.config.mts tests/e2e/payment-scenarios.test.mts
 ```

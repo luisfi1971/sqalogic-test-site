@@ -6,8 +6,9 @@ Automated versions of the test cases in [`docs/sv/payment-test-cases.md`](../../
 | --- | --- | --- |
 | `sv_payment_ui_grid_test.py` + `conftest.py` | GUI, Selenium/pytest on **BlazeGrid** (recommended) | SV-PAY-01 to 06, 08 |
 | `run-blazegrid.ps1` | Runner | Runs the above on BlazeGrid |
-| `sv-payment-ui.yml` | GUI (Taurus Selenium actions), uploaded YAML | SV-PAY-01 to 06, 08 |
-| `build_ui_yaml.py` | Generator | Writes `sv-payment-ui.yml`. Edit this, then run `python build_ui_yaml.py` |
+| `sv-payment-ui.yml` | GUI (Taurus Selenium actions), uploaded YAML, site with the **virtual** gateway | SV-PAY-01 to 06, 08 + "Gateway: virtual" badge |
+| `sv-payment-ui-real.yml` | Same cases, site with the **real** gateway (separate BlazeMeter test) | SV-PAY-01 to 06, 08 + "Gateway: real" badge |
+| `build_ui_yaml.py` | Generator | Writes both YAMLs. Edit this, then run `python build_ui_yaml.py` |
 | `sv-payment-api.yml` | API (Taurus + JMeter) | SV-API-01 to 06 |
 
 Manual only: **SV-PAY-07** (virtual service stopped) and **SV-API-07** (Hits counter).
