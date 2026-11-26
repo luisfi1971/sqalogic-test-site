@@ -25,7 +25,7 @@ scenarios:
         param: email
         value: String('test_sv_' + Date.now() + '@sqatest.local')
       - type: go
-        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/register
+        param: https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app/register
       - type: waitFor
         param: visible
         locators:
@@ -56,7 +56,7 @@ scenarios:
         - xpath: //*[(self::button or @role='button') and (normalize-space()='Search flights' or normalize-space()='Find Flights')]
         value: 20s
       - type: go
-        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
+        param: https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app/search
       - type: waitFor
         param: clickable
         locators:
@@ -136,7 +136,7 @@ scenarios:
         locators:
         - css: '[data-testid="booking-ref"]'
       - type: go
-        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/my-trips
+        param: https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app/my-trips
       - type: waitFor
         param: visible
         locators:
@@ -145,7 +145,7 @@ scenarios:
     - label: SV-PAY-02 Declined card shows an error and creates no booking
       actions:
       - type: go
-        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
+        param: https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app/search
       - type: waitFor
         param: clickable
         locators:
@@ -231,7 +231,7 @@ scenarios:
     - label: SV-PAY-03 Gateway error shows service unavailable
       actions:
       - type: go
-        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
+        param: https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app/search
       - type: waitFor
         param: clickable
         locators:
@@ -315,7 +315,7 @@ scenarios:
     - label: SV-PAY-04 Slow gateway ends in a timeout
       actions:
       - type: go
-        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
+        param: https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app/search
       - type: waitFor
         param: clickable
         locators:
@@ -411,7 +411,7 @@ scenarios:
     - label: SV-PAY-05 Retry with a valid card after a failure
       actions:
       - type: go
-        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
+        param: https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app/search
       - type: waitFor
         param: clickable
         locators:
@@ -515,7 +515,7 @@ scenarios:
     - label: SV-PAY-06 Invalid card number never reaches the gateway
       actions:
       - type: go
-        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
+        param: https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app/search
       - type: waitFor
         param: clickable
         locators:
@@ -593,7 +593,7 @@ scenarios:
     - label: SV-PAY-08 Cancel in the confirm modal does not charge
       actions:
       - type: go
-        param: https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app/search
+        param: https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app/search
       - type: waitFor
         param: clickable
         locators:

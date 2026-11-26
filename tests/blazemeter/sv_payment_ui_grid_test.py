@@ -20,7 +20,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 SITE = os.environ.get(
-    "SITE_URL", "https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app"
+    "SITE_URL", "https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app"
 ).rstrip("/")
 WAIT = 20
 

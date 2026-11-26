@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-SITE = "https://sqalogic-test-site-2vr5kvvce-luisfi1971s-projects.vercel.app"
+SITE = "https://sqalogic-test-site-2ey07ipwc-luisfi1971s-projects.vercel.app"
 
 CARD_OK = "4111111111111111"
 CARD_DECLINED = "4000000000000002"
