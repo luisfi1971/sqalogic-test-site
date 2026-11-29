@@ -165,6 +165,7 @@ covering automation archetypes the booking flow does not exercise.
 | Route | Archetype | Notable hooks |
 | --- | --- | --- |
 | `/practice/table` | Data table — 137 rows, sortable columns, text filter, page-size selector, pagination | `[data-testid="reservations-table"]`, `[data-testid="table-filter"]`, `[data-sort-key]`, `th[aria-sort]`, `[data-testid="table-page-indicator"]` |
+| `/practice/icon-toolbar` | Five icon-only buttons with empty names, told apart only by place, class, an `aria-hidden` glyph or their toolbar (not linked from `/practice`) | `[data-testid="toolbar-result"]` |
 | `/practice/invoices` | Marked row actions — three lists whose row action reads the same word on every row (`View` ×12, `Remind` ×11, `Match` ×10). The action's mark is the only thing separating the rows | `[data-testid="invoice-register"]`, `[data-testid^="invoice-view-"]`, `[data-testid="reminder-list"]`, `button[data-invoice-id]`, `[data-testid="unallocated-receipts"]`, `[data-testid="ar-last-action"]` |
 | `/practice/wizard` | 4-step wizard carrying state, per-step validation, free back-navigation, review step | `[data-testid="wizard-panel"][data-step]`, `[data-testid="wizard-errors"]`, `[data-review]`, `[data-testid="wizard-reference"]` |
 | `/practice/upload` | File upload with a validation failure path (wrong extension, over 2 MB, nothing attached) | `[data-testid="upload-input"]`, `[data-testid="upload-error"]`, `[data-testid="upload-attached"]`, `[data-testid="upload-ok"]` |
@@ -223,10 +224,20 @@ than intended:
 ```
 
 It has no `aria-label`, no `title`, and its only content is `aria-hidden`, so its
-computed accessible name is **empty**. This is intentional and it is the only one
-on the site: a real, legitimately hard locator case, present once so it can be
-tested on purpose rather than tripped over. Every other control on every page has
-a sane role and accessible name.
+computed accessible name is **empty**. This is intentional: a real, legitimately
+hard locator case, present once on a working page so it can be tested on purpose
+rather than tripped over. Outside it and the page below, every control on every
+page has a sane role and accessible name.
+
+### Icon-only controls told apart by place, class and glyph — `/practice/icon-toolbar`
+
+Five icon-only buttons, none with an `aria-label`, `title`, `id`, `name`,
+`data-*` attribute or text — every accessible name is empty. `bold` and
+`italic` differ **only by their place** in the toolbar; `delete` only by its
+**class**; `more` shows only an `aria-hidden` **glyph** (`⋯`); `undo` sits in a
+**second toolbar** and differs from `bold` only by its containment. Each press
+writes `Pressed: <which>` to `[data-testid="toolbar-result"]`, so a test can
+check what it pressed. Not linked from `/practice`; open it by its path.
 
 ---
 
