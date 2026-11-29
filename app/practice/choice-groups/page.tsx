@@ -12,7 +12,9 @@
  *   - «Newsletter» is a role=radiogroup named through aria-labelledby;
  *   - «Contact by» is a set of checkboxes sharing one name, under a caption
  *     div — no fieldset, no role: the group HTML itself defines by name;
- *   - «Travel insurance» is the same shape with radios and «Yes» / «No».
+ *   - «Travel insurance» is the same shape with radios and «Yes» / «No»;
+ *   - «Meal» is a set grouped by name inside a LIST ITEM — a box with a role of
+ *     its own that is no group.
  *
  * Each change writes the result line, so a test can check what it chose.
  * Not linked from the /practice index (as /practice/region-twins): an index
@@ -74,6 +76,19 @@ export default function ChoiceGroupsPage() {
           ))}
         </div>
       </div>
+
+      {/* A group whose box is a LIST ITEM — a role of its own, not a group (round 4). */}
+      <ul className="mt-4 list-none p-0">
+        <li className="text-sm">
+          <div className="label">Meal</div>
+          {["Standard", "Vegetarian"].map((v) => (
+            <label key={v} className="mr-4 inline-flex items-center gap-2">
+              <input type="radio" name="meal" onChange={() => pick("Meal", v)} />
+              {v}
+            </label>
+          ))}
+        </li>
+      </ul>
 
       <p className="mt-4 text-sm" data-testid="choice-result" aria-live="polite">
         Chosen: {said}
