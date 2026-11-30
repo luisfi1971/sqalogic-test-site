@@ -2,6 +2,12 @@ import Link from "next/link";
 
 const PAGES = [
   {
+    href: "/practice/deep-link",
+    title: "Deep links that refuse",
+    blurb:
+      "Three later steps, each with its own address. Opened directly in a fresh session, each refuses with its own message; walked from step one, each shows itself.",
+  },
+  {
     href: "/practice/table",
     title: "Data table",
     blurb:
