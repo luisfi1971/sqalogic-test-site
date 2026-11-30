@@ -50,6 +50,12 @@ const PAGES = [
       "A single-page task list: Enter adds, filters are #/ links with no page load, an items-left counter, Clear completed. The list and footer only exist after the first item, and the heading and input live in the app's own header inside a section, not in site chrome. Deep link #/completed works.",
   },
   {
+    href: "/practice/newsletter",
+    title: "Browser-only validation, a dialog over a form, a list of alike rows",
+    blurb:
+      "A signup form whose email and website fields are checked by the browser alone (its own message, no custom error), a confirm dialog drawn over the whole form, and an archive of six issues where every row shows a number, a title and a Read button.",
+  },
+  {
     href: "/practice/packing",
     title: "Check, change, check again",
     blurb:
