@@ -8,7 +8,7 @@
  * session that walked from the start sees the step itself.
  */
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const KEY = "practice-deep-link-step";
 
@@ -27,9 +27,14 @@ export function Gate(props: {
   title: string;
   children: React.ReactNode;
 }) {
-  const [ready, setReady] = useState<boolean | null>(null);
-  useEffect(() => setReady(reached() >= props.needs), [props.needs]);
-  if (ready === null) return null;
+  /* Read on the client only: the server has no session, and renders nothing until it is read. */
+  const step = useSyncExternalStore(
+    () => () => {},
+    () => reached(),
+    () => null,
+  );
+  if (step === null) return null;
+  const ready = step >= props.needs;
   return (
     <main className="mx-auto max-w-2xl px-4 py-8">
       <h1 className="text-2xl font-semibold">{props.title}</h1>
