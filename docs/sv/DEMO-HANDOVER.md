@@ -1,7 +1,7 @@
 # BlazeMeter SV demo: handover
 
 State of the BlazeMeter Service Virtualization (SV) demo, so anyone (or their
-AI assistant) can pick it up from the repository. Last verified: 2026-11-26.
+AI assistant) can pick it up from the repository. Last verified: 2026-12-01.
 
 > This branch (`demo/blazemeter-sv`) is demo-only and is **never merged into
 > `master`**. Production (`https://sqalogic-test-site.vercel.app`) is untouched.
@@ -43,6 +43,8 @@ BlazeMeter account **SQALogic** (account 2202338, workspace 2281905), project
 | GUI test, virtual site | "SV Payment Gateway - UI", ID 16090533, `tests/blazemeter/sv-payment-ui.yml` |
 | GUI test, real site | "SV Payment Gateway - UI (real gateway)", ID 16090658, `tests/blazemeter/sv-payment-ui-real.yml` |
 | Last cloud runs | 7/7 each: masters 84074668 (virtual) and 84074669 (real) |
+| API test, virtual site (API Monitoring) | "SV Payment Gateway - API (virtual)", team SQALogic, bucket "Modern Bread" (`yooki27dj0nk`), test `286c640c-a434-46b4-b63e-6a25b44bdc00` |
+| Last API run | 2026-12-01: pass, 7/7 requests, 20/20 assertions (~28 s) |
 | Test cases | `docs/sv/payment-test-cases.md` |
 
 ## 3. How the mock works
@@ -69,6 +71,8 @@ gets the 400 answer even with a valid card. The site does not send it.
    **Configure** on the virtual service. Pay again: only the virtual site
    changes. No code change, no deploy. Put the message back afterwards.
 4. Run both BlazeMeter tests (**Run Test**) and show the reports.
+5. In **API Monitoring**, open "SV Payment Gateway - API (virtual)" and click
+   **Run Now** (~30 s): 7 requests, 20 assertions, all 5 mock scenarios.
 
 Before the presentation: check the virtual service is **Running**, and click
 Run Test about 5 minutes early (the remote browser takes ~3 minutes to start).
@@ -79,10 +83,12 @@ Run Test about 5 minutes early (the remote browser takes ~3 minutes to start).
    configuration -> + -> "SQALogic Payment Gateway" (no template, or template 36886).
    Only possible in the UI: a `dependencies:` block in the YAML is ignored by
    GUI Functional tests.
-2. API tests in **API Monitoring** (the plan has no API Functional tests).
+2. Optional: a short API Monitoring test (SV-API-01 only) against the real site,
+   to show real vs. virtual on the API side too.
 3. Cleanup after the demo: delete old previews (`...2vr5kvvce...`,
    `...2ey07ipwc...`), the old mock 375160 in the Free "Default Account", then the
-   demo previews, virtual service, transactions and this branch.
+   demo previews, virtual service, transactions, the API Monitoring test and this
+   branch.
 
 ## 6. Lessons learned (save yourself the time)
 
@@ -107,6 +113,20 @@ Run Test about 5 minutes early (the remote browser takes ~3 minutes to start).
 - Export a mock's transactions:
   `GET https://mock.blazemeter.com/api/v1/workspaces/{ws}/transactions?serviceId={id}&limit=-1&type=HTTP&exportAsFile=true`
   (`type=GENERIC_DSL`, as in the docs, returns an error).
+- **API Monitoring** (formerly Runscope) is separate from the rest of BlazeMeter:
+  its own team (SQALogic, Free plan) and its own **Access Token** (API Monitoring ->
+  Applications), not the BlazeMeter API key id/secret.
+  - The `blazemeter-apitest` MCP server (Runscope/mcp-bzm-apitest v1.0.0) breaks
+    with `No module named 'mcp.server.fastmcp'` because uvx pulls MCP SDK 2.x.
+    Fix: add `--with "mcp<2"` to its uvx args.
+  - It answers "AI features are not enabled for this team" until the team owner
+    agrees to **Team AI Consent** (Account Settings -> Teams & Usage -> Settings &
+    Usage).
+  - Its step tool can't set request headers. `tests/blazemeter/build_api_monitoring_steps.py`
+    adds the SV-API steps through the REST API instead.
+  - Free plan: trigger URLs (and so the MCP `start` action) return `400 Trigger URLs
+    require a paid Runscope subscription`. Run from the UI (**Run Now**); reading
+    results through the API/MCP works.
 - Deploying a preview: see `tests/blazemeter/README.md` and the env vars the site
   needs (Supabase URL and anon key, `REST_UPSTREAM`, plus `PAYMENT_UPSTREAM` for the
   virtual site). Never commit keys; BlazeMeter API keys stay outside the repo.
