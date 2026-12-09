@@ -1,9 +1,15 @@
-#!/usr/bin/env node
 // Auto-restore for the free-tier inactivity pause.
 // Supabase's sweep ignores every keep-alive channel we tried (PostgREST reads,
 // PostgREST writes, Management API SQL — see supabase-keepalive.yml), so instead
-// of trying to prevent the pause we heal it: check the project status and, if
-// it was paused, restore it and wait until it is ACTIVE_HEALTHY again.
+// of trying to prevent the pause we heal it: check the project and, if it was
+// paused, restore it and wait until it is up again.
+//
+// Two shapes of "paused" seen so far:
+//   - status INACTIVE (classic pause)                      -> POST /restore
+//   - status ACTIVE_HEALTHY but /health reports services
+//     unhealthy and the Data API answers 526 from a
+//     "hibernation pool" (2026-12-09)                      -> POST /restore too;
+//     it may answer 400 "no longer in a paused state", so that is not fatal.
 //
 // Env vars required:
 //   SUPABASE_ACCESS_TOKEN  — Personal Access Token (sbp_...)
@@ -12,10 +18,12 @@
 //   ENSURE_ACTIVE_MAX_WAIT_SECONDS (default 900), ENSURE_ACTIVE_POLL_SECONDS (default 20)
 //
 // Usage: node scripts/ensure-active.mjs
+// (no shebang on purpose: with CRLF checkouts it breaks the vitest import)
 
 import { pathToFileURL } from "node:url";
 
 const FAILED = new Set(["RESTORE_FAILED", "INIT_FAILED", "PAUSE_FAILED", "REMOVED"]);
+const SERVICES = ["db", "rest", "auth"];
 
 export async function ensureActive({
   token,
@@ -38,26 +46,63 @@ export async function ensureActive({
     return JSON.parse(text).status;
   }
 
+  /** Names of unhealthy services; a failed health call counts as all unhealthy. */
+  async function getUnhealthy() {
+    const query = SERVICES.map((s) => `services=${s}`).join("&");
+    const res = await fetchImpl(`${projectUrl}/health?${query}`, { headers });
+    const text = await res.text();
+    if (!res.ok) {
+      log(`health check failed: ${res.status} ${text}`);
+      return [...SERVICES];
+    }
+    return JSON.parse(text)
+      .filter((s) => !s.healthy)
+      .map((s) => s.name);
+  }
+
+  /** Ask for a restore once. `strict` = a refusal is fatal (classic pause). */
+  async function requestRestore(strict) {
+    const res = await fetchImpl(`${projectUrl}/restore`, { method: "POST", headers });
+    const text = await res.text();
+    if (res.ok) {
+      log("restore requested");
+      return;
+    }
+    if (strict) throw new Error(`restore failed: ${res.status} ${text}`);
+    log(`restore refused (${res.status}) — waiting for the services anyway: ${text}`);
+  }
+
   const deadline = now() + maxWaitMs;
   let restored = false;
 
   for (;;) {
     const status = await getStatus();
     log(`project status: ${status}`);
+    let reason = `last status: ${status}`;
 
-    if (status === "ACTIVE_HEALTHY") return { status, restored };
     if (FAILED.has(status)) throw new Error(`project is in terminal state ${status}`);
 
-    if (status === "INACTIVE" && !restored) {
-      const res = await fetchImpl(`${projectUrl}/restore`, { method: "POST", headers });
-      const text = await res.text();
-      if (!res.ok) throw new Error(`restore failed: ${res.status} ${text}`);
-      log("project was paused — restore requested");
+    if (status === "ACTIVE_HEALTHY") {
+      const unhealthy = await getUnhealthy();
+      if (unhealthy.length === 0) return { status, restored };
+      log(`services unhealthy: ${unhealthy.join(", ")} — project looks hibernated`);
+      reason = `services still unhealthy after ${maxWaitMs / 1000}s (${unhealthy.join(", ")})`;
+      if (!restored) {
+        await requestRestore(false);
+        restored = true;
+      }
+    } else if (status === "INACTIVE" && !restored) {
+      log("project was paused");
+      await requestRestore(true);
       restored = true;
     }
 
     if (now() >= deadline) {
-      throw new Error(`project not ACTIVE_HEALTHY after ${maxWaitMs / 1000}s (last: ${status})`);
+      throw new Error(
+        reason.startsWith("services")
+          ? reason
+          : `project not ACTIVE_HEALTHY after ${maxWaitMs / 1000}s (${reason})`,
+      );
     }
     await sleep(pollMs);
   }

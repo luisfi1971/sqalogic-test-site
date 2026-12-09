@@ -27,6 +27,9 @@ jobs:
       # 2026-11-25: a warning arrived with zero gaps in the Management API
       # writes below, so no keep-alive channel counts for the sweep. If the
       # project got paused anyway, restore it before touching the database.
+      # 2026-12-09: a pause can also look like status ACTIVE_HEALTHY with
+      # /health reporting db/rest/auth unhealthy ("hibernation pool", 526);
+      # ensure-active.mjs checks /health too and waits for the services.
       - name: Restore project if paused
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
