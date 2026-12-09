@@ -28,6 +28,7 @@ export default function ReviewClient({ variant = "none" }: { variant?: Variant }
     [
       wizard.priorityBoarding ? "Priority boarding" : null,
       wizard.wifi ? "Onboard Wi-Fi" : null,
+      wizard.assistance ? `Special assistance (${wizard.assistance})` : null,
     ]
       .filter(Boolean)
       .join(", ") || "None";

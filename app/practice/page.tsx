@@ -2,6 +2,12 @@ import Link from "next/link";
 
 const PAGES = [
   {
+    href: "/practice/deep-link",
+    title: "Deep links that refuse",
+    blurb:
+      "Three later steps, each with its own address. Opened directly in a fresh session, each refuses with its own message; walked from step one, each shows itself.",
+  },
+  {
     href: "/practice/table",
     title: "Data table",
     blurb:
@@ -50,6 +56,18 @@ const PAGES = [
       "A single-page task list: Enter adds, filters are #/ links with no page load, an items-left counter, Clear completed. The list and footer only exist after the first item, and the heading and input live in the app's own header inside a section, not in site chrome. Deep link #/completed works.",
   },
   {
+    href: "/practice/newsletter",
+    title: "Browser-only validation, a dialog over a form, a list of alike rows",
+    blurb:
+      "A signup form whose email and website fields are checked by the browser alone (its own message, no custom error), a confirm dialog drawn over the whole form, and an archive of six issues where every row shows a number, a title and a Read button.",
+  },
+  {
+    href: "/practice/packing",
+    title: "Check, change, check again",
+    blurb:
+      "A packing list whose counter is on the page from the start — \"0 items packed\" — so a story can read it, add an item with the Add item button, and read it again. The box clears on every add.",
+  },
+  {
     href: "/practice/hobbies",
     title: "Multi-select checkbox group",
     blurb:
@@ -66,6 +84,24 @@ const PAGES = [
     title: "Lists told apart by where they are",
     blurb:
       "Six link lists of the same kind: three under their own section headings, two in named navigations (Primary, and a Footer that comes after the guides' last heading «Payments»), one inside an unlabelled sidebar with a handled id (#related). Only what surrounds a list tells it apart — never a heading nested in a neighbouring block. ?heading=renamed rewords one heading.",
+  },
+  {
+    href: "/practice/after-the-press",
+    title: "After the press",
+    blurb:
+      "What a press leads to: an answer that lands after a 2-second request, one that appears after a 2-second timer, a saved-settings flash, a result line that is empty until a press fills it, three buttons that each open a different browser dialog, a progress bar whose percentage moves, and a notice dismissed by plain text.",
+  },
+  {
+    href: "/practice/drawn-placeholders",
+    title: "Drawn placeholders",
+    blurb:
+      "Two pick fields with numbered ids and no placeholder attribute: each paints its hint (Choose a region, Choose a depot) inside its own box and points at it with aria-describedby, under one caption shared by both. The second is disabled until the first is chosen.",
+  },
+  {
+    href: "/practice/sort-by-listener",
+    title: "Sort by listener",
+    blurb:
+      "Two tables with the same headers. The first sorts when a header is clicked — a listener bound on each header cell, with no role, no button and no pointer cursor; the second does not sort at all.",
   },
   {
     href: "/practice/twins",

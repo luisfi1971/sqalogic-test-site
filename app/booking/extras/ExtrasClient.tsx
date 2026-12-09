@@ -43,6 +43,16 @@ export default function ExtrasClient({ variant = "none" }: { variant?: Variant }
   const [insurance, setInsurance] = useState<"yes" | "no">(wizard?.insurance || "no");
   const [priorityBoarding, setPriorityBoarding] = useState(!!wizard?.priorityBoarding);
   const [wifi, setWifi] = useState(!!wizard?.wifi);
+  /*
+   * SPECIAL ASSISTANCE — an option that OPENS A WINDOW (a conditional sub-flow,
+   * SQALOGIC TestHub 2026-11-16, owner's item 4). Ticking the add-on opens a
+   * dialog where the kind of assistance is chosen and confirmed; cancelling
+   * the dialog unticks it. A booking that does not tick it never sees the
+   * dialog. Free, so no total moves.
+   */
+  const [assistance, setAssistance] = useState(wizard?.assistance || "");
+  const [assistanceOpen, setAssistanceOpen] = useState(false);
+  const [assistanceChoice, setAssistanceChoice] = useState(wizard?.assistance || "");
 
   // --- per-request variant application (same pattern as SearchForm) ---------
   const { tid, rid } = variantIds(variant);
@@ -56,7 +66,7 @@ export default function ExtrasClient({ variant = "none" }: { variant?: Variant }
   const runningTotal = (wizard.basePrice || 0) + (wizard.seatFee || 0) + addons;
 
   const onContinue = () => {
-    setWizard({ ...wizard, baggage, meal, insurance, priorityBoarding, wifi });
+    setWizard({ ...wizard, baggage, meal, insurance, priorityBoarding, wifi, assistance });
     router.push("/booking/review");
   };
 
@@ -205,8 +215,81 @@ export default function ExtrasClient({ variant = "none" }: { variant?: Variant }
                 />
                 Onboard Wi-Fi (+${WIFI_PRICE})
               </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={assistance !== ""}
+                  data-testid={tid("extras-assistance")}
+                  onChange={(e) => {
+                    if (e.target.checked) setAssistanceOpen(true);
+                    else {
+                      setAssistance("");
+                      setAssistanceChoice("");
+                    }
+                  }}
+                />
+                Special assistance (free)
+                {assistance !== "" ? (
+                  <span className="text-slate-600" data-testid={tid("extras-assistance-chosen")}>
+                    — {assistance}
+                  </span>
+                ) : null}
+              </label>
             </div>
           </div>
+          {assistanceOpen ? (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="assistance-title"
+              data-testid={tid("assistance-dialog")}
+              className="rounded-md border border-slate-300 bg-white p-4 shadow-lg"
+            >
+              <h2 id="assistance-title" className="font-semibold">
+                Special assistance
+              </h2>
+              <div className="mt-2 space-y-1 text-sm" role="radiogroup" aria-label="Assistance needed">
+                {["Wheelchair", "Visual", "Hearing"].map((kind) => (
+                  <label key={kind} className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="assistance"
+                      value={kind}
+                      checked={assistanceChoice === kind}
+                      data-testid={tid(`assistance-${kind.toLowerCase()}`)}
+                      onChange={() => setAssistanceChoice(kind)}
+                    />
+                    {kind}
+                  </label>
+                ))}
+              </div>
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  className="btn-primary"
+                  data-testid={tid("assistance-confirm")}
+                  disabled={assistanceChoice === ""}
+                  onClick={() => {
+                    setAssistance(assistanceChoice);
+                    setAssistanceOpen(false);
+                  }}
+                >
+                  Confirm assistance
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  data-testid={tid("assistance-cancel")}
+                  onClick={() => {
+                    setAssistanceChoice(assistance);
+                    setAssistanceOpen(false);
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : null}
         </div>
 
         <div

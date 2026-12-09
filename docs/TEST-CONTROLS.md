@@ -165,12 +165,17 @@ covering automation archetypes the booking flow does not exercise.
 | Route | Archetype | Notable hooks |
 | --- | --- | --- |
 | `/practice/table` | Data table — 137 rows, sortable columns, text filter, page-size selector, pagination | `[data-testid="reservations-table"]`, `[data-testid="table-filter"]`, `[data-sort-key]`, `th[aria-sort]`, `[data-testid="table-page-indicator"]` |
+| `/practice/icon-toolbar` | Five icon-only buttons with empty names, told apart only by place, class, an `aria-hidden` glyph or their toolbar (not linked from `/practice`) | `[data-testid="toolbar-result"]` |
+| `/practice/choice-groups` | Radios and checkboxes told apart only by their group: a fieldset with a legend, a `role=radiogroup` named by `aria-labelledby`, two name-grouped sets under a caption, one inside a list item, and two whose box opens with a control (named by `aria-labelledby`, and by the caption before it) (two of them offer «Yes» / «No»; not linked from `/practice`) | `[data-testid="choice-result"]` |
 | `/practice/invoices` | Marked row actions — three lists whose row action reads the same word on every row (`View` ×12, `Remind` ×11, `Match` ×10). The action's mark is the only thing separating the rows | `[data-testid="invoice-register"]`, `[data-testid^="invoice-view-"]`, `[data-testid="reminder-list"]`, `button[data-invoice-id]`, `[data-testid="unallocated-receipts"]`, `[data-testid="ar-last-action"]` |
 | `/practice/wizard` | 4-step wizard carrying state, per-step validation, free back-navigation, review step | `[data-testid="wizard-panel"][data-step]`, `[data-testid="wizard-errors"]`, `[data-review]`, `[data-testid="wizard-reference"]` |
 | `/practice/upload` | File upload with a validation failure path (wrong extension, over 2 MB, nothing attached) | `[data-testid="upload-input"]`, `[data-testid="upload-error"]`, `[data-testid="upload-attached"]`, `[data-testid="upload-ok"]` |
 | `/practice/autocomplete` | Async typeahead, ~300 ms debounce, arrow keys / Enter / Escape, `role=combobox` + `aria-activedescendant` | `[data-testid="autocomplete-input"]`, `#ac-listbox [role="option"]`, `[data-testid="autocomplete-loading"]` |
 | `/practice/feed` | Infinite scroll — 200 items, 20 at a time, IntersectionObserver; rows do not exist in the DOM until scrolled | `[data-testid="deal-feed"]`, `[data-deal-id]`, `[data-testid="feed-count"]`, `[data-testid="feed-end"]` |
 | `/practice/iframe` | Form inside a same-origin iframe at `/embed/support`; the parent picks up the ticket reference via `postMessage` | `#support-frame`, inside the frame `[data-testid="support-form"]`, in the parent `[data-testid="parent-ticket-ref"]` |
+| `/practice/date-ways` | Three ways a tester enters a date — «Date of birth» opens a picker whose panel offers a **Year** and a **Month** `<select>` beside its paging (selecting), «Start date» is a masked text field with placeholder `MM/DD/YYYY` that also opens a calendar on focus (typing), «Return date» offers paging only (stepping). Every picker opens on October 2026 (not linked from `/practice`) | `[data-testid="dob-picker"]`, `[data-testid="start-date"]` (`#start-date-input`), `[data-testid="return-date"]`, `[data-iso]`, `[data-testid="date-ways-result"]` |
+| `/practice/packing` | Check, change, check again — a counter on the page from the first render ("0 items packed"), an Item box and an Add item button; the box clears on every add | `[data-testid="packing-count"]` (`role=status`), `#packing-item`, `ul[aria-label="Packed items"]` |
+| `/practice/newsletter` | Browser-only constraint validation (`type=email`, `type=url`, no custom error — the browser's own `validationMessage`), a confirm dialog drawn over the whole form (no field receives a pointer while it is open; «Back» closes it), and an archive whose six rows each show a number, a title and a «Read» button | `[data-testid="newsletter-email"]`, `[data-testid="newsletter-website"]`, `[data-testid="newsletter-confirm-backdrop"]`, `[role="dialog"]`, `ul[aria-label="Issues"] li`, `[data-testid="issue-title"]`, `[data-testid="issue-read"]` |
 
 All fixtures are pure functions of a fixed seed (`app/practice/data.ts`) — no
 `Math.random()`, no `Date.now()` — so rows are identical on every render and in
@@ -222,10 +227,20 @@ than intended:
 ```
 
 It has no `aria-label`, no `title`, and its only content is `aria-hidden`, so its
-computed accessible name is **empty**. This is intentional and it is the only one
-on the site: a real, legitimately hard locator case, present once so it can be
-tested on purpose rather than tripped over. Every other control on every page has
-a sane role and accessible name.
+computed accessible name is **empty**. This is intentional: a real, legitimately
+hard locator case, present once on a working page so it can be tested on purpose
+rather than tripped over. Outside it and the page below, every control on every
+page has a sane role and accessible name.
+
+### Icon-only controls told apart by place, class and glyph — `/practice/icon-toolbar`
+
+Five icon-only buttons, none with an `aria-label`, `title`, `id`, `name`,
+`data-*` attribute or text — every accessible name is empty. `bold` and
+`italic` differ **only by their place** in the toolbar; `delete` only by its
+**class**; `more` shows only an `aria-hidden` **glyph** (`⋯`); `undo` sits in a
+**second toolbar** and differs from `bold` only by its containment. Each press
+writes `Pressed: <which>` to `[data-testid="toolbar-result"]`, so a test can
+check what it pressed. Not linked from `/practice`; open it by its path.
 
 ---
 

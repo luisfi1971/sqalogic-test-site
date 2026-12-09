@@ -79,6 +79,8 @@ export type WizardDraft = {
   insurance?: "yes" | "no";
   priorityBoarding?: boolean;
   wifi?: boolean;
+  /** Special assistance — chosen in the dialog its add-on opens (a conditional sub-flow). */
+  assistance?: string;
 };
 
 type WizardCtx = {
